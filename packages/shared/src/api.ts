@@ -1,6 +1,6 @@
 import type {
-  AdminModel, AdminModelList, DashboardStats, Explanation, HealthStatus, LiveModelInfo, ModelInput, ModelTestReport, RegisteredModel,
-  ScanRecord, ScanResult
+  AdminAccount, AdminInsights, AdminList, AdminModel, AdminModelList, DashboardStats, Explanation, FeedbackVerdict, HealthStatus,
+  LiveModelInfo, ModelInput, ModelTestReport, RegisteredModel, ScanFeedback, ScanRecord, ScanResult
 } from "./types";
 import { auth, db, storage } from "./firebase";
 import { CLASS_ORDER } from "./thesis";
@@ -220,6 +220,15 @@ export async function explainScan(scanId: string, file?: File | null): Promise<E
   return explanation;
 }
 
+/** Tell the team whether a prediction was right. Saved on the scan; can be changed later. */
+export async function submitScanFeedback(scanId: string, input: { verdict: FeedbackVerdict; actualClass?: string | null; note?: string }): Promise<ScanFeedback> {
+  if (!auth?.currentUser) throw new Error("Please sign in.");
+  const { feedback } = await request<{ feedback: ScanFeedback }>(`/api/scans/${encodeURIComponent(scanId)}/feedback`, {
+    method: "POST", body: JSON.stringify({ verdict: input.verdict, actualClass: input.actualClass ?? null, note: input.note ?? "" })
+  }, 20_000);
+  return feedback;
+}
+
 /** Short-lived display URL for a private scan image (owner or admin per Storage rules). */
 export async function getScanImageUrl(imagePath: string): Promise<string> {
   if (!storage) throw new Error("Firebase Storage is not configured.");
@@ -385,4 +394,22 @@ export async function getScanCountsByModel(modelIds: string[]): Promise<Record<s
   const scansRef = collection(database, "scans");
   const counts = await Promise.all(modelIds.map(id => getCountFromServer(query(scansRef, where("modelId", "==", id))).then(r => r.data().count).catch(() => -1)));
   return Object.fromEntries(modelIds.map((id, i) => [id, counts[i]]));
+}
+
+// ---------------------------------------------------------------------------
+// Admin: admins (custom claim) and insights (Worker API)
+// ---------------------------------------------------------------------------
+
+export function adminListAdmins() {
+  return adminRequest<AdminList>("/api/admin/admins");
+}
+export function adminGrantAdmin(email: string) {
+  return adminRequest<{ admin: AdminAccount; alreadyAdmin: boolean }>("/api/admin/admins", { method: "POST", body: JSON.stringify({ email }) });
+}
+export function adminRevokeAdmin(uid: string) {
+  return adminRequest<{ removed: boolean; admin: AdminAccount }>(`/api/admin/admins/${encodeURIComponent(uid)}`, { method: "DELETE" });
+}
+/** Scans per day (in this browser's time zone) and the user-feedback summary. */
+export function getAdminInsights(days = 14) {
+  return adminRequest<AdminInsights>(`/api/admin/insights?days=${days}&tzOffset=${new Date().getTimezoneOffset()}`);
 }

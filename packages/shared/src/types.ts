@@ -45,7 +45,46 @@ export type ScanResult = {
   thumbnail?: string | null;
   /** SHA-256 of the analyzed file — lets you prove app images never entered thesis datasets. */
   imageSha256?: string;
+  /** What the user said about this prediction (user-reported, not a verified label). */
+  feedback?: ScanFeedback | null;
   status: "completed";
+};
+
+export type FeedbackVerdict = "correct" | "wrong";
+export type ScanFeedback = {
+  verdict: FeedbackVerdict;
+  /** For "wrong": the class the user believes it is, or "unsure". */
+  actualClass: string | null;
+  note: string;
+  at: string;
+};
+
+/** Admin console → Admins tab. */
+export type AdminAccount = {
+  uid: string;
+  email: string;
+  displayName: string;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  disabled: boolean;
+};
+export type AdminEvent = { id: string; action: string; targetEmail: string; by: string; at: string };
+export type AdminList = { admins: AdminAccount[]; events: AdminEvent[]; me: string };
+
+/** Admin console → Overview insights (from the Worker). */
+export type DailyScans = { date: string; total: number; byClass: Record<string, number> };
+export type AdminInsights = {
+  days: DailyScans[];
+  rangeTotal: number;
+  truncated: boolean;
+  feedback: {
+    correct: number;
+    wrong: number;
+    total: number;
+    byPredicted: Record<string, { correct: number; wrong: number }>;
+    reportedActual: Record<string, number>;
+  };
+  generatedAt: string;
 };
 
 export type ScanRecord = ScanResult & {

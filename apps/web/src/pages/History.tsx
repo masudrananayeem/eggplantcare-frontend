@@ -3,7 +3,7 @@ import { Clock3, Download, Eye, Trash2, X } from "lucide-react";
 import type { User } from "firebase/auth";
 import {
   auth, CLASS_ORDER, deleteMyScan, downloadCsv, getMyScansPage, getScanImageUrl, PAGE_SIZE, probabilityRows, reviewFlags,
-  type ScanCursor, type ScanRecord
+  type ScanCursor, type ScanFeedback, type ScanRecord
 } from "@eggplant/shared";
 import { ClassBadge, Empty, PageHeading, useFlagText } from "../components/ui";
 import { ScanResultPanel } from "../components/ScanResultPanel";
@@ -80,7 +80,7 @@ export default function HistoryPage({ user }: { user: User | null }) {
           {/* Cards on phones, table on larger screens */}
           <ul className="sm:hidden space-y-3">{scans.map(s => <li key={s.id}>
             <button className="w-full text-left rounded-xl border border-slate-100 p-3 flex items-center gap-3" onClick={() => setSelected(s)}>
-              <div className="flex-1 min-w-0"><ClassBadge classId={s.classId}/><div className="text-xs text-slate-400 mt-1.5">{date(s.createdAt)}</div>
+              <div className="flex-1 min-w-0"><ClassBadge classId={s.classId}/><FeedbackTag scan={s}/><div className="text-xs text-slate-400 mt-1.5">{date(s.createdAt)}</div>
                 {reviewFlags(s).length > 0 && <div className="text-[11px] text-amber-700 mt-1">{reviewFlags(s).map(f => flagText(f).label).join(", ")}</div>}</div>
               <div className="font-bold text-forest">{pct(s.confidence)}</div>
             </button>
@@ -88,7 +88,7 @@ export default function HistoryPage({ user }: { user: User | null }) {
           <div className="hidden sm:block overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-left text-xs text-slate-400"><tr><th className="p-3">{t("hist.col.pred")}</th><th className="p-3">{t("hist.col.prob")}</th><th className="p-3">{t("hist.col.notes")}</th><th className="p-3">{t("hist.col.date")}</th><th className="p-3"><span className="sr-only">{t("hist.details")}</span></th></tr></thead>
             <tbody>{scans.map(s => <tr className="border-t border-slate-100" key={s.id}>
-              <td className="p-3"><ClassBadge classId={s.classId}/></td>
+              <td className="p-3"><ClassBadge classId={s.classId}/><FeedbackTag scan={s}/></td>
               <td className="p-3 font-semibold">{pct(s.confidence)}</td>
               <td className="p-3 text-xs text-slate-500">{reviewFlags(s).map(f => flagText(f).label).join(", ") || "—"}</td>
               <td className="p-3 text-slate-500 whitespace-nowrap">{date(s.createdAt)}{s.registryModel && <div className="text-[11px] text-slate-400">{s.registryModel.name}</div>}</td>
@@ -107,11 +107,14 @@ export default function HistoryPage({ user }: { user: User | null }) {
         }}>{t("hist.next")}</button>
       </div>}
     </div>}
-    {selected && <ScanDetail scan={selected} onClose={() => setSelected(null)} onDeleted={onDeleted}/>}
+    {selected && <ScanDetail scan={selected} onClose={() => setSelected(null)} onDeleted={onDeleted} onFeedback={fb => {
+      setScans(list => list.map(s => s.id === selected.id ? { ...s, feedback: fb } : s));
+      setSelected(cur => cur ? { ...cur, feedback: fb } : cur);
+    }}/>}
   </div>;
 }
 
-function ScanDetail({ scan, onClose, onDeleted }: { scan: ScanRecord; onClose: () => void; onDeleted: (id: string) => void }) {
+function ScanDetail({ scan, onClose, onDeleted, onFeedback }: { scan: ScanRecord; onClose: () => void; onDeleted: (id: string) => void; onFeedback: (fb: ScanFeedback) => void }) {
   const [imageUrl, setImageUrl] = useState<string>();
   const [imageError, setImageError] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -144,7 +147,7 @@ function ScanDetail({ scan, onClose, onDeleted }: { scan: ScanRecord; onClose: (
         <button ref={closeRef} aria-label={t("close")} onClick={onClose} className="text-slate-400 hover:text-slate-700"><X/></button>
       </div>
       {imageError && <p className="text-xs text-slate-400 mb-3">{t("hist.imageError")}</p>}
-      <ScanResultPanel scan={scan} imageUrl={imageUrl} compact inDialog/>
+      <ScanResultPanel scan={scan} imageUrl={imageUrl} compact inDialog onFeedback={onFeedback}/>
       {scan.imageSha256 && <p className="text-[11px] text-slate-400 mt-4 break-all">Image SHA-256: <code>{scan.imageSha256}</code></p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-700 bg-rose-50 rounded-xl p-3">{error}</p>}
       <div className="flex justify-end mt-5 no-print">
@@ -152,4 +155,11 @@ function ScanDetail({ scan, onClose, onDeleted }: { scan: ScanRecord; onClose: (
       </div>
     </div>
   </div>;
+}
+
+function FeedbackTag({ scan }: { scan: ScanRecord }) {
+  const { t } = useI18n();
+  if (!scan.feedback) return null;
+  const good = scan.feedback.verdict === "correct";
+  return <span className={`fb-tag ${good ? "fb-good" : "fb-bad"}`}>{good ? t("fb.badgeCorrect") : t("fb.badgeWrong")}</span>;
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, CircleHelp, History, Home, Languages, Menu, Microscope, PanelLeftClose, PanelLeftOpen, ScanLine, ShieldCheck, Sprout, UserRound, X } from "lucide-react";
+import { BookOpen, CircleHelp, History, Home, Languages, Menu, Microscope, Moon, PanelLeftClose, PanelLeftOpen, ScanLine, ShieldCheck, Sprout, Sun, UserRound, X } from "lucide-react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth, firebaseConfigured } from "@eggplant/shared";
 import { AuthDialog } from "./components/AuthDialog";
@@ -32,6 +32,7 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(() => { try { return localStorage.getItem("eggplantcare.sidebar") !== "collapsed"; } catch { return true; } });
   const [authMode, setAuthMode] = useState<"signin" | "signup" | null>(null);
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const service = useService();
   const { t, lang, setLang } = useI18n();
   const status = serviceSummary(service);
@@ -41,6 +42,13 @@ export default function App() {
   useEffect(() => { if (auth) return onAuthStateChanged(auth, u => { setUser(u); setAuthReady(true); }); }, []);
   useEffect(() => { try { localStorage.setItem("eggplantcare.sidebar", sidebarExpanded ? "expanded" : "collapsed"); } catch { /* storage unavailable */ } }, [sidebarExpanded]);
   useEffect(() => { setMobileOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#0e1712" : "#174b32");
+    try { localStorage.setItem("eggplantcare.theme", next ? "dark" : "light"); } catch { /* storage unavailable */ }
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
     window.addEventListener("keydown", onKey);
@@ -83,6 +91,7 @@ export default function App() {
         </div>
         <div className="flex items-center gap-2 md:gap-3">
           <button onClick={service.refresh} title={`${t("header.recheck")}${service.model?.active ? ` · ${service.model.active.name} v${service.model.active.version}` : ""}`} className={`hidden md:flex items-center gap-2 text-xs font-semibold status-${status.tone}`}><span className="status-led"/>{t(status.key)}</button>
+          <button onClick={toggleTheme} aria-label={dark ? t("theme.toLight") : t("theme.toDark")} title={dark ? t("theme.toLight") : t("theme.toDark")} aria-pressed={dark} className="theme-btn">{dark ? <Sun size={17}/> : <Moon size={17}/>}</button>
           <button onClick={() => setLang(lang === "en" ? "bn" : "en")} aria-label={t("lang.switchLabel")} className="lang-btn"><Languages size={15}/><span className="hidden sm:inline">{t("lang.switch")}</span><span className="sm:hidden">{lang === "en" ? "বাং" : "EN"}</span></button>
           <button className="whitespace-nowrap text-xs sm:text-sm font-bold text-forest border border-[#dce9df] rounded-xl px-3 py-2 hover:bg-mint" onClick={async () => { if (user && auth) { await signOut(auth); navigate("/"); } else openSignIn(); }}>{user ? t("header.signOut") : t("header.signIn")}</button>
           <button onClick={() => navigate("/profile")} aria-label={t("header.profile")} className="w-10 h-10 rounded-full bg-mint text-forest grid place-items-center font-bold overflow-hidden">{user?.photoURL ? <img src={user.photoURL} alt="" className="w-full h-full object-cover"/> : user?.displayName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "G"}</button>

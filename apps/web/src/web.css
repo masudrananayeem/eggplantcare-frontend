@@ -106,3 +106,92 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{font-family:'Hind Silig
 .hero-model-chip:hover{background:rgba(255,255,255,.16)}
 .hero-model-chip .status-good{color:#9be0ae}.hero-model-chip .status-warn{color:#ffd37a}.hero-model-chip .status-bad{color:#ffb4a6}
 @media(max-width:640px){.model-hero{padding:22px!important}.hero-model-chip{font-size:11px}}
+
+/* v9.3: result feedback */
+.feedback-box{border:1px solid #e3ece5;border-radius:16px;padding:14px 16px;background:#fafcfa}
+.feedback-icon{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:#e8f4eb;color:#205c3b}
+.feedback-icon.fb-good{background:#e7f5ea;color:#1f6b3e}.feedback-icon.fb-bad{background:#fdeeea;color:#a2412f}
+.fb-btn{display:inline-flex;align-items:center;gap:7px;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:800;border:1px solid;transition:.2s}
+.fb-btn:disabled{opacity:.55}
+.fb-btn-good{background:#e7f5ea;color:#1f6b3e;border-color:#cbe6d2}.fb-btn-good:hover:not(:disabled){background:#d8efdf}
+.fb-btn-bad{background:#fff;color:#a2412f;border-color:#f4d3ca}.fb-btn-bad:hover:not(:disabled){background:#fdeeea}
+.fb-chip{border:1px solid #dce9df;background:#fff;color:#3c5446;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;transition:.15s}
+.fb-chip:hover{border-color:#a9cdb4}
+.fb-chip.selected{background:#174b32;border-color:#174b32;color:#fff}
+.fb-tag{display:inline-flex;margin-left:6px;vertical-align:middle;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;border:1px solid transparent}
+.fb-tag.fb-good{background:#e7f5ea;color:#1f6b3e;border-color:#cbe6d2}.fb-tag.fb-bad{background:#fdeeea;color:#a2412f;border-color:#f4d3ca}
+
+/* v9.3: theme toggle */
+.theme-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;border:1px solid #dce9df;background:#fff;color:#174b32;transition:.2s}
+.theme-btn:hover{background:#eaf5ec}
+html{color-scheme:light}
+
+/* v9.3: dark mode (screen only, printing stays light) */
+@media screen{
+html.dark{color-scheme:dark}
+html.dark{color:#e4ece6;background:#0e1712}
+html.dark body{background:radial-gradient(ellipse at 92% 0%,rgba(47,138,87,.13),transparent 32%),#0e1712;color:#e4ece6}
+html.dark ::selection{background:#2f6b47;color:#fff}
+html.dark .app-sidebar{background:rgba(17,27,21,.97)!important;border-color:#22322a!important;box-shadow:12px 0 40px rgba(0,0,0,.35)}
+html.dark main>.app-header{background:rgba(17,27,21,.9)!important;border-color:#22322a!important;box-shadow:0 5px 22px rgba(0,0,0,.25)}
+html.dark .sidebar-link{color:#8fa196}
+html.dark .sidebar-link:hover,html.dark .sidebar-link.active{background:#1c2e23;color:#b7e8c4}
+html.dark .sidebar-link.active:before{background:#6fcf97}
+html.dark .panel{background:rgba(21,33,26,.94);border-color:#25352b;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+html.dark .panel:hover{border-color:#2f4537}
+html.dark .btn-secondary{background:#18261d;color:#b7e8c4;border-color:#2b3f32}
+html.dark .btn-secondary:hover{background:#1f3327;border-color:#3a5544}
+html.dark .btn-danger{background:#1f1513;color:#f0a493;border-color:#5a3229}
+html.dark .btn-danger:hover{background:#2a1a17}
+html.dark .field{background:#101a14;border-color:#2b3f32;color:#e4ece6}
+html.dark .field::placeholder{color:#6d7f74}
+html.dark .lang-btn,html.dark .theme-btn{background:#18261d;color:#b7e8c4;border-color:#2b3f32}
+html.dark .lang-btn:hover,html.dark .theme-btn:hover{background:#1f3327}
+html.dark tbody tr:hover{background:#18261d}
+html.dark footer{color:#7d8f84!important}
+html.dark .tone-good{background:rgba(47,138,87,.18);color:#9be0ae;border-color:#2c5a3d}
+html.dark .tone-bad{background:rgba(200,100,79,.16);color:#f4a898;border-color:#5a3229}
+html.dark .tone-warn,html.dark .flag-chip,html.dark .flag-row{background:rgba(211,154,43,.14);color:#f0c674;border-color:#4d3d1c}
+html.dark .tone-neutral{background:#1f2a24;color:#b8c6bd;border-color:#2b3a31}
+html.dark .flag-chip.flag-danger,html.dark .flag-row.flag-danger{background:rgba(200,100,79,.16);color:#f4a898;border-color:#5a3229}
+html.dark .status-good{color:#6fcf97}html.dark .status-warn{color:#f0c674}html.dark .status-bad{color:#f28b7d}
+html.dark .active-model-strip{background:linear-gradient(110deg,#17291e,#15211a);border-color:#2c4535}
+html.dark .feedback-box{background:#17241c;border-color:#25352b}
+html.dark .feedback-icon{background:#1c2e23;color:#9be0ae}
+html.dark .feedback-icon.fb-good,html.dark .fb-tag.fb-good,html.dark .fb-btn-good{background:rgba(47,138,87,.18);color:#9be0ae;border-color:#2c5a3d}
+html.dark .feedback-icon.fb-bad,html.dark .fb-tag.fb-bad{background:rgba(200,100,79,.16);color:#f4a898;border-color:#5a3229}
+html.dark .fb-btn-bad{background:#18261d;color:#f4a898;border-color:#5a3229}
+html.dark .fb-chip{background:#18261d;color:#cfdad3;border-color:#2b3f32}
+html.dark .fb-chip.selected{background:#2f8a57;border-color:#2f8a57;color:#fff}
+/* Tailwind utilities used across the pages */
+html.dark .bg-white{background-color:#15211a}
+html.dark .bg-white\/90,html.dark .bg-white\/80{background-color:rgba(21,33,26,.9)}
+html.dark .bg-mint{background-color:#1c2e23}
+html.dark .bg-slate-100{background-color:#223128}
+html.dark .bg-\[\#f0f7f1\],html.dark .bg-\[\#eef6ef\],html.dark .bg-\[\#edf6ef\],html.dark .bg-\[\#eef7f0\],html.dark .bg-\[\#f1f9f3\]{background-color:#1a2a20}
+html.dark .bg-\[\#f8fbf8\],html.dark .bg-\[\#f7f9f7\],html.dark .bg-\[\#fafcfa\],html.dark .bg-\[\#f5f8f5\],html.dark .bg-\[\#f3f6f3\]{background-color:#17241c}
+html.dark .bg-\[\#fffaf0\]{background-color:#2a2414}
+html.dark .bg-\[\#9cc9a9\]{background-color:#2f6b47}
+html.dark .bg-rose-50{background-color:rgba(200,100,79,.15)}
+html.dark .bg-amber-50{background-color:rgba(211,154,43,.14)}
+html.dark .text-slate-400{color:#82948a}
+html.dark .text-slate-500{color:#9fb0a5}
+html.dark .text-slate-600{color:#b8c6bd}
+html.dark .text-slate-700{color:#cfdad3}
+html.dark .text-forest,html.dark .text-\[\#2a5a3c\],html.dark .text-\[\#1f6b3e\]{color:#9be0ae}
+html.dark .text-leaf{color:#7fcf98}
+html.dark .text-ink{color:#e4ece6}
+html.dark .text-rose-500,html.dark .text-rose-600,html.dark .text-rose-700,html.dark .text-rose-800{color:#f4a898}
+html.dark .text-amber-700,html.dark .text-amber-800,html.dark .text-\[\#8c6315\]{color:#f0c674}
+html.dark .border-slate-100,html.dark .border-slate-200,html.dark .border-\[\#e8eee9\],html.dark .border-\[\#e3ece5\],html.dark .border-\[\#dce9df\],html.dark .border-\[\#d5e8da\],html.dark .border-\[\#cfe5d6\],html.dark .border-\[\#cbe6d2\],html.dark .border-\[\#cbdccd\]{border-color:#25352b}
+html.dark .border-amber-200,html.dark .border-\[\#f1e0b6\]{border-color:#4d3d1c}
+html.dark .border-rose-200{border-color:#5a3229}
+html.dark .hover\:bg-mint:hover,html.dark .hover\:bg-green-50:hover,html.dark .hover\:bg-\[\#f8fbf8\]:hover{background-color:#1f3327}
+html.dark .hover\:text-slate-700:hover{color:#e4ece6}
+html.dark .hover\:text-forest:hover{color:#b7e8c4}
+/* keep the white call-to-action on the dark-green hero */
+html.dark .hero .bg-white{background-color:#fff}
+html.dark .hero .text-forest{color:#174b32}
+html.dark .hero .hover\:bg-green-50:hover{background-color:#f0fdf4}
+}
+@media(max-width:640px){.theme-btn{width:34px;height:34px;border-radius:10px}.app-header .text-\[11px\]{display:none}}

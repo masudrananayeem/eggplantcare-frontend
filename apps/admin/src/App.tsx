@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity, AlertCircle, ArrowRight, BarChart3, Boxes, ChevronLeft, ChevronRight, Cpu, Database, HardDrive, LayoutDashboard, Leaf, LoaderCircle,
-  LogIn, LogOut, RefreshCw, ScanLine, ShieldAlert, ShieldCheck, Users, Wifi, WifiOff
+  LogIn, LogOut, RefreshCw, ScanLine, ShieldAlert, ShieldCheck, UserCog, Users, Wifi, WifiOff
 } from "lucide-react";
 import { getIdTokenResult, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { ModelsPage } from "./ModelsPage";
+import { AdminsPage } from "./AdminsPage";
+import { InsightsPanel } from "./InsightsPanel";
 import {
   auth, checkHealth, CLASSES, CLASS_ORDER, classLabel, classTone, firebaseConfigured, fusionLabel, getAdminOverview,
   getAdminScansPage, getLiveModelInfo, memberLabel, membersLabel, PAGE_SIZE, percent, reviewFlags,
@@ -32,13 +34,14 @@ export default function App() {
   const [health, setHealth] = useState<HealthStatus | null | "offline">(null);
   const [model, setModel] = useState<LiveModelInfo | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [view, setView] = useState<"overview" | "models">(() => window.location.hash === "#models" ? "models" : "overview");
+  const [view, setView] = useState<View>(viewFromHash);
+  const [insightsKey, setInsightsKey] = useState(0);
   useEffect(() => {
-    const onHash = () => setView(window.location.hash === "#models" ? "models" : "overview");
+    const onHash = () => setView(viewFromHash());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  const go = (next: "overview" | "models") => { window.location.hash = next === "models" ? "#models" : ""; setView(next); window.scrollTo(0, 0); };
+  const go = (next: View) => { window.location.hash = next === "overview" ? "" : `#${next}`; setView(next); window.scrollTo(0, 0); };
 
   useEffect(() => {
     if (!auth) return;
@@ -108,7 +111,7 @@ export default function App() {
     if (!auth) return;
     try { await signOut(auth); setPreview(false); } catch { setError("Sign out failed. Please try again."); }
   }
-  function refreshAll() { setCursorHistory([]); loadService(); void loadOverview(); void loadPage(); }
+  function refreshAll() { setCursorHistory([]); loadService(); void loadOverview(); void loadPage(); setInsightsKey(k => k + 1); }
 
   if (!ready) return <FullScreen><LoaderCircle className="spin" size={24}/> Checking administrator session…</FullScreen>;
 
@@ -150,12 +153,15 @@ export default function App() {
       <nav className="admin-tabs" aria-label="Admin sections">
         <button className={view === "overview" ? "active" : ""} aria-current={view === "overview" ? "page" : undefined} onClick={() => go("overview")}><LayoutDashboard size={16}/><span>Overview</span></button>
         <button className={view === "models" ? "active" : ""} aria-current={view === "models" ? "page" : undefined} onClick={() => go("models")}><Boxes size={16}/><span>Models</span></button>
+        <button className={view === "admins" ? "active" : ""} aria-current={view === "admins" ? "page" : undefined} onClick={() => go("admins")}><UserCog size={16}/><span>Admins</span></button>
       </nav>
       <div className="top-actions"><span className={`session-pill ${preview ? "preview-pill" : "live-pill"}`}><span className="status-dot"/>{preview ? "Preview mode" : "Verified admin"}</span><span className="account-email">{preview ? "No data" : user?.email}</span>{!preview && <button className="quiet-btn" onClick={() => void logout()}><LogOut size={16}/> Sign out</button>}{preview && <button className="quiet-btn" onClick={() => setPreview(false)}>Exit preview</button>}</div>
     </header>
 
     <main className="dashboard-wrap">
-      {view === "models" ? (preview
+      {view === "admins" ? (preview
+        ? <div className="preview-notice"><AlertCircle size={18}/> Preview mode: sign in as an administrator to manage admins.</div>
+        : <AdminsPage/>) : view === "models" ? (preview
         ? <div className="preview-notice"><AlertCircle size={18}/> Preview mode: sign in as an administrator to manage models.</div>
         : <ModelsPage onChanged={() => { loadService(); }}/>) : <>
       {preview && <div className="preview-notice"><AlertCircle size={18}/> Preview mode: no account, user or scan data is shown. Service status below is live.</div>}
@@ -176,6 +182,8 @@ export default function App() {
         <Metric icon={<Database/>} label="Database writes" value={!h ? "—" : h.databaseConfigured ? "Configured" : "Not configured"} hint="Worker → Firestore credentials" status={!h ? "neutral" : h.databaseConfigured ? "good" : "bad"}/>
         <Metric icon={<HardDrive/>} label="Scan photos" value={!h ? "—" : h.imageStorage === "none" ? "Not stored" : h.storageConfigured ? "Firebase Storage" : "Not configured"} hint={h?.imageStorage === "none" ? "Direct upload · preview only" : "Worker → Storage bucket"} status={!h ? "neutral" : h.imageStorage === "none" || h.storageConfigured ? "good" : "bad"}/>
       </section>
+
+      <InsightsPanel refreshKey={insightsKey} preview={preview}/>
 
       <section className="content-grid">
         <article className="panel breakdown-panel">
@@ -220,18 +228,19 @@ export default function App() {
             </label>
             <span className="table-caption">{PAGE_SIZE} records per page</span>
           </div>
-          <div className="table-scroll"><table><thead><tr><th scope="col">Prediction</th><th scope="col">User ID</th><th scope="col">Probability</th><th scope="col">Notes</th><th scope="col">Model</th><th scope="col">Date & time</th></tr></thead><tbody>
-            {preview ? <tr><td colSpan={6}><EmptyState title="No preview data" text="Real records are never fabricated in preview mode."/></td></tr>
-              : pageBusy && !scans.length ? <tr><td colSpan={6}><LoadingState/></td></tr>
+          <div className="table-scroll"><table><thead><tr><th scope="col">Prediction</th><th scope="col">User ID</th><th scope="col">Probability</th><th scope="col">Notes</th><th scope="col">User feedback</th><th scope="col">Model</th><th scope="col">Date & time</th></tr></thead><tbody>
+            {preview ? <tr><td colSpan={7}><EmptyState title="No preview data" text="Real records are never fabricated in preview mode."/></td></tr>
+              : pageBusy && !scans.length ? <tr><td colSpan={7}><LoadingState/></td></tr>
               : scans.map(scan => <tr key={scan.id}>
                 <td><span className={`class-pill tone-${classTone(scan.classId)}`}>{classLabel(scan.classId) || "Unclassified"}</span></td>
                 <td><span className="uid-cell" title={scan.userId}>{scan.userId ? `${scan.userId.slice(0, 8)}…` : "—"}</span></td>
                 <td><span className="confidence-pill">{percent(scan.confidence)}</span></td>
                 <td className="notes-cell">{reviewFlags(scan).map(f => f.label).join(", ") || "—"}</td>
+                <td><FeedbackCell scan={scan}/></td>
                 <td className="model-cell" title={[scan.modelId, scan.model?.bundleId, scan.model?.profile].filter(Boolean).join(" · ")}>{scan.registryModel ? <>{scan.registryModel.name}<small>v{scan.registryModel.version}</small></> : scan.model?.bundleId ? `${scan.model.bundleId.slice(0, 18)}${scan.model.bundleId.length > 18 ? "…" : ""}` : "—"}</td>
                 <td className="date-cell">{formatDate(scan.createdAt)}</td>
               </tr>)}
-            {!preview && !pageBusy && scans.length === 0 && <tr><td colSpan={6}><EmptyState title="No scan records" text={classFilter ? "No scans with this prediction." : "New saved scans will appear here."}/></td></tr>}
+            {!preview && !pageBusy && scans.length === 0 && <tr><td colSpan={7}><EmptyState title="No scan records" text={classFilter ? "No scans with this prediction." : "New saved scans will appear here."}/></td></tr>}
           </tbody></table></div>
           {!preview && <div className="pagination"><span>Page {cursorHistory.length + 1}</span><div>
             <button className="page-btn" disabled={pageBusy || cursorHistory.length === 0} onClick={() => { const hist = cursorHistory.slice(0, -1); setCursorHistory(hist); void loadPage(hist[hist.length - 1]); }}><ChevronLeft size={16}/> Previous</button>
@@ -245,6 +254,20 @@ export default function App() {
       <footer className="dashboard-footer"><span>EggplantCare AI · Admin console</span><span>{apiOnline ? "Backend reachable" : apiOnline === false ? "Backend unreachable" : "Checking backend"}</span></footer>
     </main>
   </div>;
+}
+
+type View = "overview" | "models" | "admins";
+function viewFromHash(): View {
+  const h = window.location.hash;
+  return h === "#models" ? "models" : h === "#admins" ? "admins" : "overview";
+}
+
+function FeedbackCell({ scan }: { scan: ScanRecord }) {
+  const fb = scan.feedback;
+  if (!fb) return <span className="fb-none">—</span>;
+  if (fb.verdict === "correct") return <span className="fb-pill fb-good" title={fb.note || undefined}>Correct</span>;
+  const actual = fb.actualClass === "unsure" ? "not sure" : fb.actualClass ? classLabel(fb.actualClass) : "";
+  return <span className="fb-pill fb-bad" title={fb.note || undefined}>Wrong{actual ? ` → ${actual}` : ""}</span>;
 }
 
 function Metric({ icon, label, value, hint, status = "neutral" }: { icon: ReactNode; label: string; value: string; hint: string; status?: "neutral" | "good" | "bad" | "warn" }) {

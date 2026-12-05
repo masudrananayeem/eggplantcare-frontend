@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { CheckCircle2, Cpu, Printer, ShieldAlert } from "lucide-react";
-import { argmaxClass, CLASS_ORDER, fusionLabel, memberLabel, probabilityRows, reviewFlags, type ClassId, type Explanation, type ScanResult } from "@eggplant/shared";
+import { argmaxClass, CLASS_ORDER, fusionLabel, memberLabel, probabilityRows, reviewFlags, type ClassId, type Explanation, type ScanFeedback, type ScanResult } from "@eggplant/shared";
 import { useI18n } from "../i18n";
 import { ClassBadge, FlagChips, Notice, ProbabilityBar } from "./ui";
 import { ExplanationControls, LeafImage } from "./ExplanationView";
+import { FeedbackBox } from "./FeedbackBox";
 
 /** Prints only the dialog (if the panel is inside one) or the page. */
 export function printResult(inDialog: boolean) {
@@ -14,7 +15,7 @@ export function printResult(inDialog: boolean) {
 }
 
 /** Full, honest presentation of one ensemble prediction. */
-export function ScanResultPanel({ scan, imageUrl, sourceFile, compact = false, inDialog = false }: { scan: ScanResult; imageUrl?: string; sourceFile?: File | null; compact?: boolean; inDialog?: boolean }) {
+export function ScanResultPanel({ scan, imageUrl, sourceFile, compact = false, inDialog = false, onFeedback }: { scan: ScanResult; imageUrl?: string; sourceFile?: File | null; compact?: boolean; inDialog?: boolean; onFeedback?: (fb: ScanFeedback) => void }) {
   const { t, pct, date, th } = useI18n();
   const flags = reviewFlags(scan);
   const rows = probabilityRows(scan);
@@ -90,6 +91,8 @@ export function ScanResultPanel({ scan, imageUrl, sourceFile, compact = false, i
       {scan.model?.inputSize && <span>{t("result.input")}: {scan.model.inputSize}px</span>}
       {typeof scan.inferenceMs === "number" && <span>{t("result.time")}: {scan.inferenceMs} ms</span>}
     </div>}
+
+    {scan.id && <FeedbackBox key={scan.id} scanId={scan.id} predicted={scan.classId} initial={scan.feedback} onSaved={onFeedback}/>}
 
     <Notice tone="warn">
       <strong className="inline-flex items-center gap-1"><ShieldAlert size={15}/> {t("result.closedTitle")}</strong> {t("result.closedText")}
