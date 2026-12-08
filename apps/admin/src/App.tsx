@@ -10,6 +10,7 @@ import { InsightsPanel } from "./InsightsPanel";
 import {
   auth, checkHealth, CLASSES, CLASS_ORDER, classLabel, classTone, firebaseConfigured, fusionLabel, getAdminOverview,
   getAdminScansPage, getLiveModelInfo, memberLabel, membersLabel, PAGE_SIZE, percent, reviewFlags,
+  APP_BUILD_TAG, APP_VERSION,
   type HealthStatus, type LiveModelInfo, type ScanCursor, type ScanRecord
 } from "@eggplant/shared";
 
@@ -251,7 +252,7 @@ export default function App() {
 
       <section className="security-panel"><div className="security-icon"><ShieldCheck size={22}/></div><div><h3>Security & research data separation</h3><p>Admin access requires the Firebase custom claim <code>admin: true</code>, enforced by Firestore Security Rules. Scan records are written only by the Worker after it validates the model output against the 3-class study contract. App uploads are not part of the thesis datasets; do not copy them into training, validation or the locked field test set without consent and a documented protocol amendment.</p></div></section>
       </>}
-      <footer className="dashboard-footer"><span>EggplantCare AI · Admin console</span><span>{apiOnline ? "Backend reachable" : apiOnline === false ? "Backend unreachable" : "Checking backend"}</span></footer>
+      <footer className="dashboard-footer" data-build={APP_BUILD_TAG}><span>EggplantCare AI · Admin console · v{APP_VERSION}</span><span>{apiOnline ? `Backend reachable${h?.release ? ` · API v${h.release}` : ""}` : apiOnline === false ? "Backend unreachable" : "Checking backend"}</span></footer>
     </main>
   </div>;
 }

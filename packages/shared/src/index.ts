@@ -6,3 +6,4 @@ export * from "./review";
 export * from "./csv";
 export * from "./thesis.bn";
 export * from "./models";
+export * from "./version";

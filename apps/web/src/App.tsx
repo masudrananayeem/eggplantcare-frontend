@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, CircleHelp, History, Home, Languages, Menu, Microscope, Moon, PanelLeftClose, PanelLeftOpen, ScanLine, ShieldCheck, Sprout, Sun, UserRound, X } from "lucide-react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { auth, firebaseConfigured } from "@eggplant/shared";
+import { APP_BUILD_TAG, APP_VERSION, auth, firebaseConfigured } from "@eggplant/shared";
 import { AuthDialog } from "./components/AuthDialog";
 import { serviceSummary, useService } from "./service";
 import { useI18n, type MessageKey } from "./i18n";
@@ -110,8 +110,8 @@ export default function App() {
             <Route path="*" element={<NotFound/>}/>
           </Routes>
         </Suspense>
-        <footer className="no-print text-xs text-slate-400 border-t border-slate-200 mt-12 pt-5 flex flex-wrap justify-between gap-2">
-          <span>{t("footer.left")}</span>
+        <footer className="no-print text-xs text-slate-400 border-t border-slate-200 mt-12 pt-5 flex flex-wrap justify-between gap-2" data-build={APP_BUILD_TAG}>
+          <span>{t("footer.left")} · v{APP_VERSION}</span>
           <span>{t("footer.right")}</span>
         </footer>
       </div>

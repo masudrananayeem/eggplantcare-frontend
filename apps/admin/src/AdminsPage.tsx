@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, History, KeyRound, LoaderCircle, RefreshCw, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
+import { AlertCircle, CheckCircle2, Copy, ExternalLink, History, KeyRound, LoaderCircle, RefreshCw, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
 import { adminGrantAdmin, adminListAdmins, adminRevokeAdmin, ApiRequestError, type AdminAccount, type AdminList } from "@eggplant/shared";
 
 type Toast = { tone: "good" | "bad"; text: string } | null;
@@ -9,7 +9,8 @@ const ACTION_LABEL: Record<string, string> = { "admin.grant": "Made admin", "adm
 export function AdminsPage() {
   const [data, setData] = useState<AdminList | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<{ text: string; permission: boolean } | null>(null);
+  const [error, setError] = useState<{ text: string; permission: boolean; details?: Record<string, string> } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast>(null);
@@ -18,7 +19,7 @@ export function AdminsPage() {
   const say = (t: Toast) => { setToast(t); window.setTimeout(() => setToast(null), 7000); };
   const problem = (e: unknown, fallback: string) => {
     const permission = e instanceof ApiRequestError && e.code === "AUTH_ADMIN_PERMISSION";
-    return { text: e instanceof Error ? e.message : fallback, permission };
+    return { text: e instanceof Error ? e.message : fallback, permission, details: e instanceof ApiRequestError ? e.details : undefined };
   };
 
   const load = useCallback(async () => {
@@ -73,10 +74,12 @@ export function AdminsPage() {
             <h3>One-time setup: let the API manage admins</h3>
             <p>The Worker's service account needs one more Google Cloud role. Everything else keeps working without it.</p>
             <ol>
-              <li>Open <a href="https://console.cloud.google.com/iam-admin/iam" target="_blank" rel="noreferrer">Google Cloud console → IAM</a> (project of your Firebase app).</li>
-              <li>Find <code>eggplantcare-worker@…iam.gserviceaccount.com</code> → pencil icon (Edit).</li>
+              <li>Open <a href={error.details?.iamUrl || "https://console.cloud.google.com/iam-admin/iam"} target="_blank" rel="noreferrer">Google Cloud console → IAM <ExternalLink size={12}/></a>{error.details?.projectId ? <> (project <code>{error.details.projectId}</code>)</> : " (project of your Firebase app)"}.</li>
+              <li>Find {error.details?.serviceAccount
+                ? <><code>{error.details.serviceAccount}</code> <button type="button" className="copy-chip" onClick={() => { void navigator.clipboard?.writeText(error.details!.serviceAccount).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }); }}><Copy size={12}/>{copied ? "Copied" : "Copy"}</button></>
+                : <code>eggplantcare-worker@…iam.gserviceaccount.com</code>} → pencil icon (Edit).</li>
               <li><strong>Add another role</strong> → <code>Firebase Authentication Admin</code> → <strong>Save</strong>.</li>
-              <li>Wait about a minute, then press <strong>Try again</strong>.</li>
+              <li>Wait about a minute, then press <strong>Try again</strong>. On the laptop, <code>python laptop.py check-admins</code> checks it too.</li>
             </ol>
             <button className="primary-btn small" onClick={() => void load()}><RefreshCw size={14}/> Try again</button>
           </div>

@@ -137,3 +137,12 @@
 @media(max-width:1100px){.insights-grid,.admins-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.chart-body{height:190px}.chart-x-odd{visibility:hidden}.chart-value{font-size:9px}}
 .admin-steps{list-style:decimal}.permission-help ol{list-style:decimal}
+/* v9.4: setup help shows the exact service account and a direct IAM link */
+.permission-help a{display:inline-flex;align-items:center;gap:3px}
+.copy-chip{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:1px 7px;border-radius:999px;border:1px solid #ecd3a0;background:#fff;color:#7a5718;font-size:10px;font-weight:700;cursor:pointer;vertical-align:middle}
+.copy-chip:hover{background:#fff3da}
+.permission-help code{word-break:break-all}
+/* v9.4: tab names stay visible on small screens (the Admins tab was an unlabeled icon below 900px) */
+@media(max-width:900px){.admin-tabs button span{display:inline}.admin-tabs button{padding:7px 10px;font-size:11px;gap:5px}}
+@media(max-width:700px){.topbar{flex-wrap:wrap;row-gap:10px}.admin-tabs{order:3;width:100%;margin:0}.admin-tabs button{flex:1;justify-content:center}}
+@media(max-width:1000px){.account-email,.session-pill{display:none}.brand strong{white-space:nowrap}.top-actions .quiet-btn{white-space:nowrap}}

@@ -17,7 +17,9 @@ export const MAX_SCAN_BYTES = 8 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export class ApiRequestError extends Error {
-  constructor(message: string, public readonly status: number, public readonly code?: string) {
+  constructor(message: string, public readonly status: number, public readonly code?: string,
+    /** Extra, non-secret facts the API sent with the error (for example setup help). */
+    public readonly details?: Record<string, string>) {
     super(message);
     this.name = "ApiRequestError";
   }
@@ -40,8 +42,13 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 90_0
     const timedOut = error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError");
     throw new ApiRequestError(timedOut ? "The server took too long to respond. Please try again." : "Could not reach the EggplantCare API. Check your connection.", 0, timedOut ? "CLIENT_TIMEOUT" : "NETWORK_ERROR");
   }
-  const payload = await response.json().catch(() => ({})) as { message?: string; code?: string };
-  if (!response.ok) throw new ApiRequestError(payload.message || `Request failed (${response.status})`, response.status, payload.code);
+  const payload = await response.json().catch(() => ({})) as { message?: string; code?: string; details?: unknown };
+  if (!response.ok) {
+    const details = payload.details && typeof payload.details === "object" && !Array.isArray(payload.details)
+      ? Object.fromEntries(Object.entries(payload.details as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<string, string>
+      : undefined;
+    throw new ApiRequestError(payload.message || `Request failed (${response.status})`, response.status, payload.code, details);
+  }
   return payload as T;
 }
 

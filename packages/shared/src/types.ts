@@ -101,6 +101,8 @@ export type HealthStatus = {
   ok: boolean;
   service: string;
   version?: string;
+  /** Release of the published Worker, e.g. "9.4.0" (missing before 9.4). */
+  release?: string;
   aiConfigured: boolean;
   modelSource?: "registry" | "environment" | null;
   activeModelId?: string | null;
